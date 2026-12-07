@@ -23,3 +23,5 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Impact,"Arial 
   background:rgba(0,0,0,.6);color:#ffd9a0;font-size:2.2rem;letter-spacing:.1em}
 #pause[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){#title{animation:none}}
+#hint{position:fixed;bottom:9vh;left:0;right:0;text-align:center;z-index:2;pointer-events:none;color:#ffd9a0;font-size:1.4rem;letter-spacing:.08em;text-shadow:0 2px 4px #000}
+#hint[hidden]{display:none}

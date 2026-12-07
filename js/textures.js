@@ -24,24 +24,11 @@ function vn(x, y, p) {
 
 const Textures = {};
 const SKY_W = 2048, SKY_H = 113;
-const TEXNAMES = [null, 'brick', 'stone'];
+const TEXNAMES = [null, 'casa', 'muro', null, 'janela', 'porta'];
 
 Textures.grass = make(64, 64, (x, y) => {
   const n = hash(x, y, 1), m = hash(x >> 2, y >> 2, 2), b = hash(x, y, 3) > 0.9 ? -28 : 0;
   return rgb(clamp(38 + m * 20 + n * 15 + b), clamp(92 + m * 35 + n * 30 + b), clamp(24 + n * 10));
-});
-
-Textures.brick = make(64, 64, (x, y) => {
-  const row = y >> 3, off = (row & 1) * 8, bx = (x + off) & 15, by = y & 7;
-  if (by === 0 || bx === 0) return rgb(72, 64, 60);
-  const v = hash(((x + off) >> 4) & 3, row, 4), n = hash(x, y, 5) * 22;
-  return rgb(clamp(120 + v * 60 + n), clamp(45 + v * 20 + n * .5), clamp(35 + v * 10 + n * .4));
-});
-
-Textures.stone = make(64, 64, (x, y) => {
-  if ((x & 31) === 0 || (y & 31) === 0) return rgb(38, 38, 42);
-  const s = 88 + hash(x >> 5, y >> 5, 6) * 22 + hash(x, y, 7) * 30;
-  return rgb(clamp(s), clamp(s), clamp(s + 6));
 });
 
 // Panorama de ceu: entardecer, sol baixo, nuvens e linha de arvores ao longe
@@ -59,4 +46,48 @@ Textures.sky = make(SKY_W, SKY_H, (x, y) => {
   const ht = SKY_H - 7 - vn(x * 32 / SKY_W, .5, 32) * 6 - hash(x >> 1, 0, 11) * 3;
   if (y > ht) return rgb(26, 14, 22);
   return rgb(clamp(r), clamp(g), clamp(b));
+});
+
+// ---- Etapa 2: casa brasileira ----
+const casaPx = (x, y) => {
+  const n = hash(x, y, 12) * 10, st = hash(x >> 3, 0, 13) * 8;
+  if (y >= 56) return rgb(clamp(150 + n), clamp(78 + n), clamp(52 + n)); // barra
+  return rgb(clamp(228 + n - st * .5), clamp(206 + n - st * .5), clamp(150 + n - st));
+};
+Textures.casa = make(64, 64, casaPx);
+Textures.muro = make(64, 64, (x, y) => {
+  const g = clamp(150 + hash(x, y, 14) * 18 - hash(x, 0, 15) * 14 * (y / 64) - (y >= 54 ? 30 : 0));
+  return rgb(g, clamp(g - 4), clamp(g - 14));
+});
+// janela: 0 = vidro transparente
+Textures.janela = make(64, 64, (x, y) => {
+  if (x >= 14 && x < 50 && y >= 22 && y < 48) return (x >= 31 && x < 33) || (y >= 34 && y < 36) ? rgb(235, 235, 225) : 0;
+  if (x >= 10 && x < 54 && y >= 18 && y < 52) return rgb(235, 235, 228);
+  if (x >= 8 && x < 56 && y >= 52 && y < 55) return rgb(180, 170, 150);
+  return casaPx(x, y);
+});
+Textures.porta = make(64, 64, (x, y) => {
+  if (x < 3 || x > 60 || y < 2) return rgb(70, 42, 22);
+  if ((x & 7) === 0) return rgb(60, 34, 18);
+  if (x >= 6 && x < 58 && ((y >= 10 && y <= 11) || (y >= 30 && y <= 31) || (y >= 52 && y <= 53))) return rgb(78, 46, 24);
+  if (x >= 49 && x <= 52 && y >= 33 && y <= 38) return rgb(214, 172, 60);
+  const n = hash(x, y >> 1, 16) * 20;
+  return rgb(clamp(122 + n), clamp(74 + n * .6), clamp(38 + n * .3));
+});
+// piso de ceramica com relevo (rejunte + chanfro claro/escuro)
+Textures.piso = make(64, 64, (x, y) => {
+  const lx = x & 15, ly = y & 15;
+  if (lx === 0 || ly === 0) return rgb(104, 94, 84);
+  let b = ((((x >> 4) + (y >> 4)) & 1) ? 0 : -14) + hash(x, y, 17) * 12;
+  if (lx <= 2 || ly <= 2) b += 22; else if (lx >= 14 || ly >= 14) b -= 24;
+  return rgb(clamp(206 + b), clamp(172 + b), clamp(128 + b));
+});
+Textures.calcada = make(64, 64, (x, y) => {
+  if ((x & 31) === 0 || (y & 31) === 0) return rgb(95, 92, 88);
+  const n = hash(x, y, 18) * 22;
+  return rgb(clamp(165 + n), clamp(162 + n), clamp(155 + n));
+});
+Textures.teto = make(64, 64, (x, y) => {
+  const n = hash(x, y, 19) * 10;
+  return rgb(clamp(236 + n), clamp(232 + n), clamp(222 + n));
 });
