@@ -1,8 +1,7 @@
-// Texturas procedurais (sem arquivos de imagem). Pixels no formato ABGR de 32 bits.
+// Texturas procedurais (sem arquivos de imagem). Pixels ABGR de 32 bits; 0 = transparente.
 const TAU = Math.PI * 2;
 const rgb = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
 const clamp = v => v < 0 ? 0 : v > 255 ? 255 : v | 0;
-const lerp = (a, b, k) => a + (b - a) * k;
 const hash = (x, y, s = 0) => {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 982451653)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -13,58 +12,25 @@ function make(w, h, fn) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) t[y * w + x] = fn(x, y);
   return t;
 }
-// ruido de valor que se repete na horizontal (periodo p)
-function vn(x, y, p) {
-  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
-  const s = t => t * t * (3 - 2 * t), u = s(fx), v = s(fy);
-  const a = hash(x0 % p, y0, 9), b = hash((x0 + 1) % p, y0, 9);
-  const c = hash(x0 % p, y0 + 1, 9), d = hash((x0 + 1) % p, y0 + 1, 9);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-
 const Textures = {};
-const SKY_W = 2048, SKY_H = 113;
-const TEXNAMES = [null, 'casa', 'muro', null, 'janela', 'porta'];
+const WALLTEX = [null, 'reboco', 'verde'];            // tipos de parede do mapa
 
-Textures.grass = make(64, 64, (x, y) => {
-  const n = hash(x, y, 1), m = hash(x >> 2, y >> 2, 2), b = hash(x, y, 3) > 0.9 ? -28 : 0;
-  return rgb(clamp(38 + m * 20 + n * 15 + b), clamp(92 + m * 35 + n * 30 + b), clamp(24 + n * 10));
-});
-
-// Panorama de ceu: entardecer, sol baixo, nuvens e linha de arvores ao longe
-Textures.sky = make(SKY_W, SKY_H, (x, y) => {
-  const t = y / SKY_H;
-  let r, g, b;
-  if (t < .55) { const k = t / .55; r = lerp(32, 140, k); g = lerp(38, 70, k); b = lerp(98, 125, k); }
-  else { const k = (t - .55) / .45; r = lerp(140, 255, k); g = lerp(70, 150, k); b = lerp(125, 72, k); }
-  const dx0 = Math.abs(x - 300), dx = Math.min(dx0, SKY_W - dx0), dy = (y - SKY_H * .84) * 1.5, d = Math.hypot(dx, dy);
-  const glow = Math.max(0, 1 - d / 280); r += glow * glow * 140; g += glow * glow * 90; b += glow * glow * 20;
-  if (d < 22) { r = 255; g = 236; b = 175; }
-  const c = vn(x * 24 / SKY_W, y / 12, 24) * .6 + vn(x * 64 / SKY_W, y / 6 + 7, 64) * .4;
-  const cl = Math.min(1, Math.max(0, (c - .5) * 4)) * .75 * (1 - Math.max(0, t - .8) * 4);
-  if (cl > 0) { r = lerp(r, lerp(90, 255, t), cl); g = lerp(g, lerp(50, 125, t), cl); b = lerp(b, lerp(115, 105, t), cl); }
-  const ht = SKY_H - 7 - vn(x * 32 / SKY_W, .5, 32) * 6 - hash(x >> 1, 0, 11) * 3;
-  if (y > ht) return rgb(26, 14, 22);
-  return rgb(clamp(r), clamp(g), clamp(b));
-});
-
-// ---- Etapa 2: casa brasileira ----
-const casaPx = (x, y) => {
+// parede de reboco creme com barra terracota
+Textures.reboco = make(64, 64, (x, y) => {
   const n = hash(x, y, 12) * 10, st = hash(x >> 3, 0, 13) * 8;
-  if (y >= 56) return rgb(clamp(150 + n), clamp(78 + n), clamp(52 + n)); // barra
+  if (y >= 56) return rgb(clamp(150 + n), clamp(78 + n), clamp(52 + n));
   return rgb(clamp(228 + n - st * .5), clamp(206 + n - st * .5), clamp(150 + n - st));
-};
-Textures.casa = make(64, 64, casaPx);
-Textures.muro = make(64, 64, (x, y) => {
-  const g = clamp(150 + hash(x, y, 14) * 18 - hash(x, 0, 15) * 14 * (y / 64) - (y >= 54 ? 30 : 0));
-  return rgb(g, clamp(g - 4), clamp(g - 14));
 });
-// janela: 0 = vidro transparente
-Textures.janela = make(64, 64, (x, y) => {
-  if (x >= 14 && x < 50 && y >= 22 && y < 48) return (x >= 31 && x < 33) || (y >= 34 && y < 36) ? rgb(235, 235, 225) : 0;
-  if (x >= 10 && x < 54 && y >= 18 && y < 52) return rgb(235, 235, 228);
-  if (x >= 8 && x < 56 && y >= 52 && y < 55) return rgb(180, 170, 150);
-  return casaPx(x, y);
+// parede verde-claro com faixa de azulejo branco e friso azul
+Textures.verde = make(64, 64, (x, y) => {
+  const n = hash(x, y, 20) * 10;
+  if (y >= 60) return rgb(90, 70, 55);
+  if (y >= 34) {
+    if (y < 36) return rgb(40, 86, 170);
+    if ((x & 7) === 0 || ((y - 36) & 7) === 0) return rgb(185, 192, 198);
+    return rgb(clamp(234 + n * .3), clamp(238 + n * .3), clamp(240 + n * .3));
+  }
+  return rgb(clamp(168 + n), clamp(204 + n), clamp(158 + n));
 });
 Textures.porta = make(64, 64, (x, y) => {
   if (x < 3 || x > 60 || y < 2) return rgb(70, 42, 22);
@@ -74,7 +40,7 @@ Textures.porta = make(64, 64, (x, y) => {
   const n = hash(x, y >> 1, 16) * 20;
   return rgb(clamp(122 + n), clamp(74 + n * .6), clamp(38 + n * .3));
 });
-// piso de ceramica com relevo (rejunte + chanfro claro/escuro)
+// pisos: 0 ceramica bege com relevo, 1 granito (degraus), 2 ceramica vermelha
 Textures.piso = make(64, 64, (x, y) => {
   const lx = x & 15, ly = y & 15;
   if (lx === 0 || ly === 0) return rgb(104, 94, 84);
@@ -82,10 +48,23 @@ Textures.piso = make(64, 64, (x, y) => {
   if (lx <= 2 || ly <= 2) b += 22; else if (lx >= 14 || ly >= 14) b -= 24;
   return rgb(clamp(206 + b), clamp(172 + b), clamp(128 + b));
 });
-Textures.calcada = make(64, 64, (x, y) => {
-  if ((x & 31) === 0 || (y & 31) === 0) return rgb(95, 92, 88);
-  const n = hash(x, y, 18) * 22;
-  return rgb(clamp(165 + n), clamp(162 + n), clamp(155 + n));
+Textures.granito = make(64, 64, (x, y) => {
+  const h = hash(x, y, 21); let g = 150 + hash(x >> 1, y >> 1, 22) * 14;
+  if (h > .93) g = 70; else if (h > .88) g = 215;
+  return rgb(clamp(g), clamp(g - 2), clamp(g - 8));
+});
+Textures.ceramica = make(64, 64, (x, y) => {
+  const lx = x & 15, ly = y & 15;
+  if (lx === 0 || ly === 0) return rgb(96, 80, 70);
+  let b = hash(x >> 4, y >> 4, 25) * 26 - 8 + hash(x, y, 26) * 10;
+  if (lx <= 2 || ly <= 2) b += 16; else if (lx >= 14 || ly >= 14) b -= 18;
+  return rgb(clamp(176 + b), clamp(78 + b * .6), clamp(52 + b * .4));
+});
+Textures.degrau = make(64, 64, (x, y) => {   // espelho do degrau
+  const g = 128 + hash(x >> 1, y >> 1, 23) * 14 + (hash(x, y, 24) > .94 ? -40 : 0);
+  if (y < 8) return rgb(clamp(g + 50), clamp(g + 48), clamp(g + 40));
+  if (y >= 58) return rgb(clamp(g - 45), clamp(g - 45), clamp(g - 50));
+  return rgb(clamp(g), clamp(g - 3), clamp(g - 10));
 });
 Textures.teto = make(64, 64, (x, y) => {
   const n = hash(x, y, 19) * 10;

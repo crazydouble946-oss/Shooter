@@ -25,3 +25,11 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Impact,"Arial 
 @media (prefers-reduced-motion:reduce){#title{animation:none}}
 #hint{position:fixed;bottom:9vh;left:0;right:0;text-align:center;z-index:2;pointer-events:none;color:#ffd9a0;font-size:1.4rem;letter-spacing:.08em;text-shadow:0 2px 4px #000}
 #hint[hidden]{display:none}
+#hud{position:fixed;top:14px;left:18px;z-index:2;pointer-events:none;color:#ff3b2a;font-size:2.4rem;letter-spacing:.06em;text-shadow:0 2px 0 #000,0 0 10px rgba(255,40,0,.5)}
+#hud[hidden]{display:none}
+#hud span{color:#ffe0b0}
+#flash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(150,0,0,.15),rgba(190,0,0,.75))}
+#dead{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;cursor:pointer;
+  background:rgba(40,0,0,.78);color:#ff3b2a;font-size:4rem;letter-spacing:.1em}
+#dead small{font-size:1.4rem;color:#ffd9a0}
+#dead[hidden]{display:none}
