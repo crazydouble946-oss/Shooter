@@ -19,18 +19,34 @@
 <div id="menu">
   <div id="menu-bg"><!-- imagem de fundo do menu entra aqui depois --></div>
   <h1 id="title">NORTHEAST<br>MASSACRE</h1>
-  <button id="start">Iniciar jogo</button>
+  <button id="start" disabled>Carregando…</button>
 </div>
 
-<canvas id="screen"></canvas>
-<div id="flash"></div>
-<div id="hud" hidden>HP <span id="hp">100</span></div>
-<div id="hint" hidden>[E] Abrir / fechar porta</div>
+<div id="game">
+  <canvas id="screen"></canvas>
+  <div id="flash"></div>
+  <div id="hint" hidden>[E] Abrir / fechar porta</div>
+  <div id="hud">
+    <canvas id="ic-furia" class="ico" width="136" height="82" style="left:12px;top:7px;width:68px;height:41px"></canvas>
+    <div class="bar" style="left:111px;top:10px;width:359px;height:37px;border-color:#a24aa8"><span>Fúria</span><i></i></div>
+    <canvas id="ic-nitro" class="ico" width="132" height="80" style="left:10px;top:61px;width:66px;height:40px"></canvas>
+    <div class="bar" style="left:108px;top:66px;width:362px;height:33px;border-color:#3f4bd1"><span>Nitro</span><i></i></div>
+    <canvas id="ic-diabo" class="ico" width="138" height="62" style="left:6px;top:108px;width:69px;height:31px"></canvas>
+    <div class="bar" style="left:108px;top:111px;width:360px;height:22px;border-color:#ff0a7d"><span class="s">Diabo</span><i></i></div>
+    <div id="faceframe"><canvas id="face" width="190" height="278"></canvas></div>
+    <div id="stats">
+      <div id="s-vida">vida: <b id="hp">100</b>/100</div>
+      <div id="s-ch">chackra: <b id="ch">100</b>/100</div>
+      <div id="s-am">munição: <b id="am">12/12</b></div>
+    </div>
+  </div>
+</div>
 <div id="pause" hidden>Clique para continuar</div>
 <div id="dead" hidden>VOCÊ MORREU<small>clique para reiniciar</small></div>
 
 <script src="js/textures.js"></script>
 <script src="js/sprites.js"></script>
+<script src="js/gfx.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/level.js"></script>

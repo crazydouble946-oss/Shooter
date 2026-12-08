@@ -1,6 +1,6 @@
 // Raycaster com alturas de piso e teto (degraus, portas que sobem), sprites e marcas de tiro.
 // Cada raio atravessa as celulas de frente para tras desenhando piso, teto e as faces entre alturas.
-const W = 400, H = 225, HH = H >> 1, PL = 0.66, FOG = 22, WALLH = 2.25, STEP = .15, DR = .05, DR2 = DR * DR;
+const W = 400, H = 160, HH = H >> 1, FV = 225, PL = 0.66, FOG = 22, WALLH = 2.25, STEP = .15, DR = .05, DR2 = DR * DR;
 const HAZE = [24, 15, 12];
 
 function shade(c, l, k) {
@@ -18,7 +18,7 @@ const Engine = {
   },
 
   plane(x, rx, ry, p, r0, r1, hh, tex, l, ceil) {          // piso ou teto de uma celula, linha a linha
-    const buf = this.buf, dep = this.dep, cz = this.cz, k0 = ceil ? (hh - cz) * H : (cz - hh) * H;
+    const buf = this.buf, dep = this.dep, cz = this.cz, k0 = ceil ? (hh - cz) * FV : (cz - hh) * FV;
     for (let r = r0; r <= r1; r++) {
       const d = k0 / (ceil ? HH - (r + .5) : (r + .5) - HH), wx = p.x + d * rx, wy = p.y + d * ry, i = r * W + x;
       buf[i] = shade(tex[(((wy * 64) & 63) << 6) | ((wx * 64) & 63)], l, d >= FOG ? 1 : d / FOG); dep[i] = d;
@@ -28,9 +28,9 @@ const Engine = {
   // face vertical entre as alturas hB..hT na distancia D. ty = (href - altura)*fac + off
   face(x, D, hT, hB, tex, href, fac, off, wx, u, l, key, alt) {
     const cz = this.cz, buf = this.buf, dep = this.dep;
-    const ya = Math.max(this.yt, Math.ceil(HH - (hT - cz) * H / D - .5)), yz = Math.min(this.yb, Math.ceil(HH - (hB - cz) * H / D - .5) - 1);
+    const ya = Math.max(this.yt, Math.ceil(HH - (hT - cz) * FV / D - .5)), yz = Math.min(this.yb, Math.ceil(HH - (hB - cz) * FV / D - .5) - 1);
     if (ya > yz) return;
-    const kD = D / H, k = D >= FOG ? 1 : D / FOG, dty = kD * fac;
+    const kD = D / FV, k = D >= FOG ? 1 : D / FOG, dty = kD * fac;
     let ty = (href - (cz + (HH - (ya + .5)) * kD)) * fac + off, dl = null;
     if (key >= 0) { const a = this.wd.decals.get(key); if (a) { dl = a.filter(d => Math.abs(wx - d.u) < DR); if (!dl.length) dl = null; } }
     for (let r = ya; r <= yz; r++, ty += dty) {
@@ -46,7 +46,7 @@ const Engine = {
     const cz = this.cz = p.z; this.wd = wd; this.dep.fill(1e9);
     const FL = [Textures.piso, Textures.granito, Textures.ceramica];
     const dx = Math.cos(p.a), dy = Math.sin(p.a), plx = -dy * PL, ply = dx * PL;
-    const Y = (h, D) => Math.ceil(HH - (h - cz) * H / D - .5);
+    const Y = (h, D) => Math.ceil(HH - (h - cz) * FV / D - .5);
     this.dir = [dx, dy, plx, ply];
 
     for (let x = 0; x < W; x++) {
@@ -108,9 +108,9 @@ const Engine = {
       const ty = (rx * ply - plx * ry) / PL, tx = (dx * ry - dy * rx) / PL;     // ty = profundidade
       if (ty < .2) continue;
       const view = Math.round(((((Math.atan2(p.y - s.y, p.x - s.x) - s.facing) / TAU) % 1) + 1) % 1 * 8) % 8;
-      const f = s.pick(view), sc = s.h * H / ty / f.h;
+      const f = s.pick(view), sc = s.h * FV / ty / f.h;
       const left = (W / 2) * (1 + tx / ty) - f.ax * sc, wpx = f.w * sc;
-      const bot = HH + (cz - s.fz + s.drop) * H / ty, top = bot - f.h * sc, k = Math.min(1, ty / FOG);
+      const bot = HH + (cz - s.fz + s.drop) * FV / ty, top = bot - f.h * sc, k = Math.min(1, ty / FOG);
       const x0 = Math.max(0, left | 0), x1 = Math.min(W - 1, (left + wpx) | 0), y0 = Math.max(0, top | 0), y1 = Math.min(H - 1, bot | 0);
       for (let x = x0; x <= x1; x++) {
         const u = Math.min(f.w - 1, Math.max(0, ((x + .5 - left) / sc) | 0));

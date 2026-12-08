@@ -25,6 +25,11 @@ for (let i = 0; i < GRID.length; i++) if (GRID[i]) {                            
   for (const n of [i - 1, i + 1, i - MW, i + MW]) if (n >= 0 && n < GRID.length && !GRID[n] && STY[n]) { GRID[i] = STY[n]; break; }
 }
 const WORLD = { w: MW, h: MH, grid: GRID, fl: FLR, cl: CLG, ft: FTX, isDoor: ISDOOR, decals: new Map() };
-const SPAWNS = [[16.5, 25.5], [21.5, 27.5], [21.5, 23.5], [22.5, 11.5], [23.5, 9.5], [29.5, 10.5],
-                [38.5, 7.5], [40.5, 11.5], [37.5, 16.5], [38.5, 24.5]];
+// Inimigos: [x, y, tipo]  (noia, zumbi, lobo)
+const SPAWNS = [[16.5, 25.5, 'noia'], [21.5, 27.5, 'lobo'], [21.5, 23.5, 'noia'], [22.5, 11.5, 'zumbi'], [23.5, 9.5, 'noia'],
+                [29.5, 10.5, 'lobo'], [38.5, 7.5, 'zumbi'], [40.5, 11.5, 'noia'], [36.5, 6.5, 'lobo'], [37.5, 16.5, 'noia'], [38.5, 24.5, 'zumbi']];
+// Armas espalhadas pelo mapa: [x, y, tipo]  (a pistola ja comeca na mao)
+const ITEMSPAWN = [[3.5, 28.5, 'revolver'], [12.5, 26.5, 'katana'], [21.5, 28.0, 'pistola'], [21.5, 17.5, 'trabuco'],
+                   [22.5, 9.5, 'revolver'], [26.5, 11.0, 'katana'], [35.5, 6.5, 'katana'], [41.5, 12.5, 'trabuco'],
+                   [36.5, 25.5, 'revolver'], [38.5, 20.5, 'pistola'], [28.5, 26.5, 'trabuco'], [30.5, 29.5, 'katana']];
 const START = { x: 5.5, y: 25.5, a: 0 };
